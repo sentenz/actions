@@ -11,7 +11,7 @@ inputs:
   image:
     description: Zensical Docker image with version tag and digest
     required: false
-    default: docker.io/zensical/zensical:0.1.0@sha256:a9512943ddf49c645fd3c0861e5347f9c889abe7f5fdaad05e047582b8069b70
+    default: docker.io/zensical/zensical:0.1.4@sha256:864dd487a93dc06ff911a5ae600d255a0ad1251e8facad84382130ae28509b4d
   flavor:
     description: Optional Markdown flavor; gfm enables GitHub Flavored Markdown
     required: false
