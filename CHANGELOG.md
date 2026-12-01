@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.4](https://github.com/sentenz/actions/compare/1.8.3...1.8.4) (2026-12-01)
+
+
+### Bug Fixes
+
+* **actions:** update renovatebot/github-action action to v48.0.1 ([#169](https://github.com/sentenz/actions/issues/169)) ([e5ee575](https://github.com/sentenz/actions/commit/e5ee575ded3964e60aea8ba867f30746828ea333))
+
 ## [1.8.3](https://github.com/sentenz/actions/compare/1.8.2...1.8.3) (2026-12-01)
 
 
