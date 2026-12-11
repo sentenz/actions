@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.6](https://github.com/sentenz/actions/compare/1.8.5...1.8.6) (2026-12-11)
+
+
+### Bug Fixes
+
+* **deps:** bump renovatebot/github-action ([#174](https://github.com/sentenz/actions/issues/174)) ([5dde483](https://github.com/sentenz/actions/commit/5dde4830247dc5952675a596a9665e3579c274ff))
+
 ## [1.8.5](https://github.com/sentenz/actions/compare/1.8.4...1.8.5) (2026-12-07)
 
 
