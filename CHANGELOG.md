@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.7](https://github.com/sentenz/actions/compare/1.8.6...1.8.7) (2026-12-13)
+
+
+### Bug Fixes
+
+* **actions:** update github composite actions ([#177](https://github.com/sentenz/actions/issues/177)) ([6c2b7d9](https://github.com/sentenz/actions/commit/6c2b7d9eb3590cb0065ec65187da1463e8cbfd91))
+
 ## [1.8.6](https://github.com/sentenz/actions/compare/1.8.5...1.8.6) (2026-12-11)
 
 
