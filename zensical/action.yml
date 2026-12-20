@@ -11,7 +11,7 @@ inputs:
   image:
     description: Zensical Docker image with version tag and digest
     required: false
-    default: docker.io/zensical/zensical:0.1.6@sha256:5cbe3581f57808251c178b4ec5176f73a4c4189d485b2579d25126a31ea91f9d
+    default: docker.io/zensical/zensical:0.1.7@sha256:15a49523da2c9c2b306f7aa757ce97dbfab7b7aede0fc157e322a2013c01f75c
   flavor:
     description: Optional Markdown flavor; gfm enables GitHub Flavored Markdown
     required: false
@@ -52,7 +52,7 @@ runs:
         fi
 
     - name: Upload GitHub Pages artifact
-      uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
       with:
         name: ${{ inputs.artifact-name }}
         path: ${{ inputs.site-directory }}
