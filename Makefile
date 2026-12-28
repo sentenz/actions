@@ -255,6 +255,119 @@ policy-regal-lint:
 	docker run --rm -v "${PWD}:/workspace" -w /workspace "$(POLICY_IMAGE_REGAL)" lint "$(filter-out $@,$(MAKECMDGOALS))" --format json > logs/policy/regal.json 2>&1
 .PHONY: policy-regal-lint
 
+# ─── CI/CD ───────────────────────────────────────────────────────────────────────────────────────
+
+# Usage: make cicd-act-list
+# Usage: make cicd-act-dry-run ACT_WORKFLOW=.github/workflows/ci.yml ACT_JOB=validate
+# Usage: make cicd-act-run ACT_EVENT=pull_request ACT_ARGS="--verbose --reuse"
+# Usage: make cicd-act-job ACT_JOB=validate
+# Usage: make cicd-act-workflow ACT_WORKFLOW=.github/workflows/ci.yml
+#
+# Execution normally requires Docker. Local runs do not reproduce GitHub event
+# filters or hosted runner images exactly. Only run trusted workflows.
+# Host runners can execute shell steps even with --dryrun. Use cicd-act-list
+# for discovery. ACT_ARGS accepts whitespace-separated flags and values.
+# Optional KEY=value files .env.act and .env.act.secrets are ignored by Git.
+# Keep credentials out of ACT_ARGS and the project's general-purpose .env file.
+ACT_EVENT ?= push
+ACT_WORKFLOW ?=
+ACT_JOB ?=
+ACT_ARGS ?=
+export ACT_EVENT ACT_WORKFLOW ACT_JOB ACT_ARGS
+
+## Install act in ~/.local/bin if unavailable
+cicd-act-install:
+	@export PATH="$$PATH:$$HOME/.local/bin"
+	if command -v act >/dev/null; then act --version; exit 0; fi
+	for tool in curl tar install; do
+		command -v "$$tool" >/dev/null || { echo "error: install $$tool first" >&2; exit 1; }
+	done
+	version=v0.2.99
+	arch=$$(uname -m)
+	[[ $$arch != aarch64 ]] || arch=arm64
+	platform="$$(uname -s)_$$arch"
+	case "$$platform" in
+		Linux_x86_64) digest=244abf6b011257ae959be907d618a8243863991020190c9107e151b545e32cdd ;;
+		Linux_arm64) digest=e7544abd0d74a06fd63a158a45c0f935c54a3f8759bf4c615034b1eb66d3a950 ;;
+		Darwin_x86_64) digest=67129cc527906cad2cbfe90fbae73d0fc9c077d481c8fea2da874c94e0500203 ;;
+		Darwin_arm64) digest=53e650238211e6af86458c252e896dac30497eb16fecf08dd7fef4d9ce6eec5b ;;
+		*) echo "error: install act manually for $$platform" >&2; exit 1 ;;
+	esac
+	tmp=$$(mktemp -d)
+	trap 'rm -rf "$$tmp"' EXIT
+	cd "$$tmp"
+	curl -fsSL "https://github.com/nektos/act/releases/download/$$version/act_$$platform.tar.gz" -o act.tar.gz
+	if command -v sha256sum >/dev/null; then
+		echo "$$digest  act.tar.gz" | sha256sum -c -
+	elif command -v shasum >/dev/null; then
+		echo "$$digest  act.tar.gz" | shasum -a 256 -c -
+	else
+		echo "error: install sha256sum or shasum first" >&2; exit 1
+	fi
+	tar -xzf act.tar.gz act
+	mkdir -p "$$HOME/.local/bin"
+	install -m 755 act "$$HOME/.local/bin/act"
+	act --version
+.PHONY: cicd-act-install
+
+define cicd_act_check
+	export PATH="$$PATH:$$HOME/.local/bin"
+	command -v act >/dev/null || { echo "error: run 'make cicd-act-install' first" >&2; exit 1; }
+endef
+
+define cicd_act
+	$(cicd_act_check)
+	args=()
+	if [[ "$@" == cicd-act-job && -z $$ACT_JOB ]]; then
+		echo "error: set ACT_JOB to a job ID from 'make cicd-act-list'" >&2; exit 1
+	fi
+	if [[ "$@" == cicd-act-workflow && -z $$ACT_WORKFLOW ]]; then
+		echo "error: set ACT_WORKFLOW to a workflow file" >&2; exit 1
+	fi
+	if [[ -n $$ACT_WORKFLOW ]]; then
+		[[ -f $$ACT_WORKFLOW ]] || { echo "error: workflow not found: $$ACT_WORKFLOW" >&2; exit 1; }
+		args+=(--workflows "$$ACT_WORKFLOW")
+	fi
+	if [[ -n $$ACT_JOB ]]; then args+=(--job "$$ACT_JOB"); fi
+	if [[ "$@" != cicd-act-list ]]; then
+		[[ -n $$ACT_EVENT ]] || { echo "error: set ACT_EVENT to an event name" >&2; exit 1; }
+		args+=("$$ACT_EVENT")
+	fi
+	read -r -a extra <<< "$$ACT_ARGS"
+	act $(1) --env-file .env.act --secret-file .env.act.secrets "$${args[@]}" "$${extra[@]}"
+endef
+
+## Show the installed act version
+cicd-act-version:
+	@$(cicd_act_check)
+	act --version
+.PHONY: cicd-act-version
+
+## List workflows and job IDs across all events
+cicd-act-list:
+	@$(call cicd_act,--list)
+.PHONY: cicd-act-list
+
+## Run workflows locally for ACT_EVENT (default push)
+cicd-act-run:
+	@$(call cicd_act)
+.PHONY: cicd-act-run
+
+## Run a local workflow job by ACT_JOB
+cicd-act-job:
+	@$(call cicd_act)
+.PHONY: cicd-act-job
+
+## Run a local workflow file by ACT_WORKFLOW
+cicd-act-workflow:
+	@$(call cicd_act)
+.PHONY: cicd-act-workflow
+
+## Plan local workflows using act --dryrun
+cicd-act-dry-run:
+	@$(call cicd_act,--dryrun)
+.PHONY: cicd-act-dry-run
+
 # ─── Static Analysis ─────────────────────────────────────────────────────────────────────────────
 
 LINT_IMAGE_MARKDOWNLINT ?= davidanson/markdownlint-cli2:v0.25.0@sha256:b08223e17462fa15145e5ec429cd965cda4f9bc006ead6cd4dacc7de1a4edb06
