@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.8.9](https://github.com/sentenz/actions/compare/1.8.8...1.8.9) (2026-12-30)
+
+
+### Bug Fixes
+
+* **actions:** update github composite actions ([#183](https://github.com/sentenz/actions/issues/183)) ([e789786](https://github.com/sentenz/actions/commit/e78978617f59ab77a3b085cb9d8e663733180cc9))
+* **deps:** bump renovatebot/github-action ([#182](https://github.com/sentenz/actions/issues/182)) ([9294a51](https://github.com/sentenz/actions/commit/9294a51ce3b80ddd3dbf353a1446876c59df9216))
+
 ## [1.8.8](https://github.com/sentenz/actions/compare/1.8.7...1.8.8) (2026-12-20)
 
 
